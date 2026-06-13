@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistem Bengkel Powder Coating - PINTU CAT</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: {
+                        // Kustomisasi 'DEFAULT' membuat semua class 'rounded' bernilai 20px (maksimal rounded)
+                        // Tanpa menggunakan rounded-lg, rounded-xl, dll.
+                        'DEFAULT': '20px', 
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#2563eb', /* Royal Blue */
+                            600: '#1d4ed8',
+                            950: '#0f172a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 flex flex-col no-scrollbar bg-slate-50">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-3 flex items-center justify-between shadow-sm shadow-slate-100/55">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 bg-brand-500 rounded flex items-center justify-center text-white text-sm font-bold shadow-md shadow-brand-500/10">
+                <i class="fa-solid fa-spray-can"></i>
+            </div>
+            <div>
+                <h1 class="text-xs font-black tracking-wider text-slate-900 leading-none uppercase">PINTU CAT</h1>
+                <p class="text-[9px] text-slate-400 font-bold tracking-widest mt-0.5">POWDER COATING SYSTEM</p>
+            </div>
+        </div>
+        
+        <!-- Operational Status Indicator -->
+        <div class="flex items-center gap-2">
+            <span class="text-[9px] font-extrabold bg-slate-100 border border-slate-200/60 px-2 py-1 rounded text-slate-600 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded animate-pulse"></span> MONITOR UTAMA
+            </span>
+        </div>
+    </header>
+
+    <!-- Compact Navigation Menu -->
+    <nav class="bg-white border-b border-slate-100 p-2 overflow-x-auto no-scrollbar shadow-sm shadow-slate-100/40">
+        <div class="flex gap-1.5 max-w-6xl mx-auto">
+            <button onclick="switchSection('dashboard')" id="nav-dashboard" class="flex-shrink-0 px-3 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 bg-slate-900 text-white shadow-sm">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </button>
+            <button onclick="switchSection('ttbm')" id="nav-ttbm" class="flex-shrink-0 px-3 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 text-slate-500 hover:text-slate-900">
+                <i class="fa-solid fa-file-invoice"></i> TTBM / Invoice
+            </button>
+            <button onclick="switchSection('spk')" id="nav-spk" class="flex-shrink-0 px-3 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 text-slate-500 hover:text-slate-900">
+                <i class="fa-solid fa-clipboard-list"></i> Antrean SPK
+            </button>
+            <button onclick="switchSection('sj')" id="nav-sj" class="flex-shrink-0 px-3 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 text-slate-500 hover:text-slate-900">
+                <i class="fa-solid fa-truck-ramp-box"></i> Surat Jalan
+            </button>
+            <span class="w-px bg-slate-200 self-stretch my-1"></span>
+            <button onclick="switchSection('master')" id="nav-master" class="flex-shrink-0 px-3 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 text-slate-500 hover:text-slate-900">
+                <i class="fa-solid fa-database"></i> Master Data
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN VIEWPORT CONTAINER -->
+    <main class="flex-1 overflow-y-auto p-3 max-w-6xl mx-auto w-full pb-24">
+
+        <!-- ==================== DASHBOARD MONITORING SECTION ==================== -->
+        <section id="section-dashboard" class="space-y-3">
+            <!-- Stat Cards Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                <div class="bg-white border border-slate-100 rounded p-3.5 shadow-sm">
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Total Pekerjaan Aktif</span>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="stat-active-invoices" class="text-xl font-black text-slate-900 font-mono">2</span>
+                        <span class="text-[9px] text-slate-500 font-bold">Invoice</span>
+                    </div>
+                </div>
+                <div class="bg-white border border-slate-100 rounded p-3.5 shadow-sm">
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Sedang Oven</span>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="stat-oven-items" class="text-xl font-black text-amber-500 font-mono">2</span>
+                        <span class="text-[9px] text-slate-500 font-bold">Item SPK</span>
+                    </div>
+                </div>
+                <div class="bg-white border border-slate-100 rounded p-3.5 shadow-sm">
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Siap Kirim</span>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="stat-ready-deliver" class="text-xl font-black text-emerald-600 font-mono">1</span>
+                        <span class="text-[9px] text-slate-500 font-bold">Item</span>
+                    </div>
+                </div>
+                <div class="bg-white border border-slate-100 rounded p-3.5 shadow-sm">
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Selesai Hari Ini</span>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="stat-completed-today" class="text-xl font-black text-slate-700 font-mono">1</span>
+                        <span class="text-[9px] text-slate-500 font-bold font-mono">Cargo</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Oven Grouping -->
+            <div class="bg-white border border-slate-100 rounded p-4 shadow-sm space-y-2.5">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                    <h3 class="text-xs font-black uppercase text-slate-800">
+                        <i class="fa-solid fa-fire text-amber-500 mr-1.5"></i> Antrean Warna Oven (Grouping)
+                    </h3>
+                    <span class="text-[9px] text-slate-400 font-bold">Optimalisasi antrean warna</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2" id="color-queue-optimization">
+                    <!-- Dynamic Loading -->
+                </div>
+            </div>
+
+            <!-- Monitoring Pekerjaan Berjalan -->
+            <div class="bg-white border border-slate-100 rounded p-4 shadow-sm space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xs font-black uppercase text-slate-800">Progres Job / Invoice Aktif</h3>
+                    <span class="text-[9px] text-slate-400 font-bold">Klik baris untuk menuju invoice</span>
+                </div>
+                <div class="space-y-2.5" id="dashboard-jobs-container">
+                    <!-- Dynamic Loading -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CORE SYSTEM: TTBM / INVOICE SECTION ==================== -->
+        <section id="section-ttbm" class="space-y-3 hidden">
+            <div class="flex justify-between items-center px-1">
+                <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Penerimaan & Invoice</h3>
+                <button onclick="openInvoiceDrawer()" class="bg-brand-500 hover:bg-brand-600 transition-colors text-white text-[10px] font-extrabold px-3.5 py-1.5 rounded flex items-center gap-1 shadow-sm">
+                    <i class="fa-solid fa-circle-plus"></i> Terima Barang & Invoice
+                </button>
+            </div>
+
+            <!-- Filter Pelanggan -->
+            <div class="bg-white border border-slate-100 rounded p-3 flex gap-2 overflow-x-auto no-scrollbar shadow-sm">
+                <button onclick="renderInvoices('ALL')" class="flex-shrink-0 px-3 py-1.5 bg-slate-900 text-white text-[10px] font-bold rounded">Semua Klien</button>
+                <div id="customer-filter-tags" class="flex gap-1.5"></div>
+            </div>
+
+            <!-- List Invoice -->
+            <div class="space-y-3" id="invoice-list-container">
+                <!-- Dynamic Loading -->
+            </div>
+        </section>
+
+        <!-- ==================== CORE SYSTEM: ANTREAN SPK LAPANGAN ==================== -->
+        <section id="section-spk" class="space-y-3 hidden">
+            <div class="bg-white border border-slate-100 rounded p-3.5 shadow-sm">
+                <div class="flex flex-col gap-2">
+                    <h3 class="text-xs font-black uppercase text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-brand-500"></i> Saring Antrean Kerja Lapangan
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <select onchange="filterSPKProduction()" id="filter-spk-color" class="w-full bg-slate-50 text-slate-700 rounded px-2.5 py-1.5 border border-slate-200 focus:outline-none font-bold">
+                            <option value="ALL">Semua Warna</option>
+                        </select>
+                        <select onchange="filterSPKProduction()" id="filter-spk-step" class="w-full bg-slate-50 text-slate-700 rounded px-2.5 py-1.5 border border-slate-200 focus:outline-none font-bold">
+                            <option value="ALL">Semua Tahap</option>
+                            <option value="1">1. Antrean</option>
+                            <option value="2">2. Pre-Treatment</option>
+                            <option value="3">3. Proses Cat</option>
+                            <option value="4">4. Proses Oven</option>
+                            <option value="5">5. Quality Control</option>
+                            <option value="6">6. Selesai & Siap Kirim</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List SPK -->
+            <div class="space-y-3" id="spk-production-list">
+                <!-- Dynamic Loading -->
+            </div>
+        </section>
+
+        <!-- ==================== CORE SYSTEM: SURAT JALAN / KIRIM PARSIAL ==================== -->
+        <section id="section-sj" class="space-y-3 hidden">
+            <div class="flex justify-between items-center px-1">
+                <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Pengiriman Barang</h3>
+                <button onclick="openDeliveryDrawer()" class="bg-brand-500 hover:bg-brand-600 transition-colors text-white text-[10px] font-extrabold px-3.5 py-1.5 rounded flex items-center gap-1 shadow-sm">
+                    <i class="fa-solid fa-truck-fast"></i> Buat Surat Jalan Parsial
+                </button>
+            </div>
+
+            <!-- List Riwayat Surat Jalan -->
+            <div class="space-y-2">
+                <h4 class="text-[10px] text-slate-400 font-bold uppercase tracking-wider px-1">Riwayat Pengiriman Keluar</h4>
+                <div class="space-y-2" id="surat-jalan-list">
+                    <!-- Dynamic Loading -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MASTER DATA SECTION ==================== -->
+        <section id="section-master" class="space-y-3 hidden">
+            <!-- Master Customers -->
+            <div class="bg-white border border-slate-100 rounded p-4 space-y-3 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xs font-black uppercase text-slate-800">Master Data Pelanggan</h3>
+                    <button onclick="openCustomerDrawer()" class="text-[10px] text-brand-500 font-extrabold flex items-center gap-0.5"><i class="fa-solid fa-plus text-[8px]"></i> Tambah Pelanggan</button>
+                </div>
+                <div class="divide-y divide-slate-100" id="master-customers-list">
+                    <!-- Dynamic Loading -->
+                </div>
+            </div>
+
+            <!-- Master Warna Cat -->
+            <div class="bg-white border border-slate-100 rounded p-4 space-y-3 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xs font-black uppercase text-slate-800">Master Katalog Warna</h3>
+                    <button onclick="openColorDrawer()" class="text-[10px] text-brand-500 font-extrabold flex items-center gap-0.5"><i class="fa-solid fa-plus text-[8px]"></i> Tambah Warna</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2" id="master-colors-list">
+                    <!-- Dynamic Loading -->
+                </div>
+            </div>
+
+            <!-- Master Standard Jasa / Harga -->
+            <div class="bg-white border border-slate-100 rounded p-4 space-y-3 shadow-sm">
+                <h3 class="text-xs font-black uppercase text-slate-800">Standarisasi Harga Jasa Bengkel</h3>
+                <div class="divide-y divide-slate-100 text-xs">
+                    <div class="py-2 flex justify-between items-center">
+                        <span class="text-slate-500">Pengecatan Standard (m²)</span>
+                        <span class="font-bold text-slate-800">Rp 120.000 / m²</span>
+                    </div>
+                    <div class="py-2 flex justify-between items-center">
+                        <span class="text-slate-500">Pengecatan Tekstur Kulit Jeruk (m²)</span>
+                        <span class="font-bold text-slate-800">Rp 145.000 / m²</span>
+                    </div>
+                    <div class="py-2 flex justify-between items-center">
+                        <span class="text-slate-500">Pembersihan Sandblasting Lama</span>
+                        <span class="font-bold text-slate-800">Rp 65.000 / m²</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== DRAWER SYSTEM (SLIDE FROM RIGHT) ==================== -->
+    
+    <!-- Global Drawer Backdrop Overlay -->
+    <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300" onclick="closeAllDrawers()"></div>
+
+    <!-- 1. DRAWER: INPUT/EDIT INVOICE & TTBM -->
+    <div id="drawer-invoice" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-slate-100 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 id="drawer-invoice-title" class="text-xs font-black text-slate-900 uppercase tracking-wider">Terima Barang & Buka Invoice</h3>
+            <button onclick="closeDrawer('drawer-invoice')" class="text-slate-400 hover:text-slate-900"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form onsubmit="saveNewInvoice(event)" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs no-scrollbar">
+            <input type="hidden" id="form-invoice-id">
+            <!-- Customer Picker -->
+            <div>
+                <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Pilih Klien / Customer</label>
+                <select id="invoice-form-customer" required class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none">
+                    <!-- Dynamic -->
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Metode Serah Terima</label>
+                    <select id="invoice-form-logistik" class="w-full bg-slate-50 text-brand-500 font-bold rounded px-3 py-2 border border-slate-200 focus:outline-none">
+                        <option value="PICKUP BENGKEL">Pickup Bengkel (Kami Ambil)</option>
+                        <option value="ANTAR MANDIRI">Klien Antar Sendiri</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Selesai Produksi (Status)</label>
+                    <select id="invoice-form-status" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none">
+                        <option value="false">Sedang Proses</option>
+                        <option value="true">Selesai Semua</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Pengecekan Fisik Awal / Kondisi Barang</label>
+                <textarea id="invoice-form-fisik" class="w-full bg-slate-50 text-slate-800 rounded p-2 border border-slate-200 focus:outline-none" rows="2" placeholder="Karat di beberapa sisi pagar, baret, penyok..."></textarea>
+            </div>
+
+            <!-- Dokumentasi Foto Barang Masuk (TTBM) -->
+            <div class="border-t border-slate-100 pt-3 space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[9px] text-slate-400 font-bold uppercase">Foto Dokumentasi Barang Masuk (TTBM)</span>
+                    <label class="bg-slate-100 text-slate-600 text-[9px] font-bold px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-200 transition-all cursor-pointer flex items-center gap-1">
+                        <i class="fa-solid fa-camera"></i> Ambil Foto
+                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadPhotoFromDrawer(this, 'ttbm')">
+                    </label>
+                </div>
+                <div class="grid grid-cols-5 gap-2" id="invoice-form-photos-container">
+                    <!-- Dynamic Photo Thumbnails -->
+                </div>
+            </div>
+
+            <!-- Multi SPK Form Section -->
+            <div class="border-t border-slate-100 pt-3 space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[9px] text-slate-400 font-bold uppercase">Detail Item Pekerjaan (Multiple SPK)</span>
+                    <button type="button" onclick="addInvoiceItemRow()" class="bg-slate-100 text-slate-600 text-[9px] font-bold px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-200 transition-all">+ Item Kerja</button>
+                </div>
+
+                <div class="space-y-2 max-h-60 overflow-y-auto pr-1 no-scrollbar" id="invoice-items-form-container">
+                    <!-- Dynamic Rows -->
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex gap-2">
+                <button type="button" onclick="closeDrawer('drawer-invoice')" class="w-1/2 bg-slate-100 text-slate-600 font-bold py-2.5 rounded uppercase text-[10px]">Batal</button>
+                <button type="submit" class="w-1/2 bg-brand-500 hover:bg-brand-600 transition-colors text-white font-extrabold py-2.5 rounded uppercase text-[10px]">Simpan Data</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 2. DRAWER: EDIT SPK STATUS & SPEC -->
+    <div id="drawer-spk" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-slate-100 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Ubah Spesifikasi & Status SPK</h3>
+            <button onclick="closeDrawer('drawer-spk')" class="text-slate-400 hover:text-slate-900"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form onsubmit="saveSPKChanges(event)" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs no-scrollbar">
+            <input type="hidden" id="form-spk-id">
+            <input type="hidden" id="form-spk-invoice-id">
+
+            <div>
+                <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Nama Konstruksi / Barang</label>
+                <input type="text" id="form-spk-nama" required class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Kuantitas (Qty)</label>
+                    <input type="number" id="form-spk-qty" required min="1" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Jenis Finishing</label>
+                    <select id="form-spk-finishing" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none">
+                        <option value="Smooth Matte">Smooth Matte</option>
+                        <option value="Smooth Glossy">Smooth Glossy</option>
+                        <option value="Sand Textured">Sand Textured</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Pilih Warna Cat (RAL)</label>
+                    <select id="form-spk-warna" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none">
+                        <!-- Dynamic Options -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Progres Produksi Lapangan</label>
+                    <select id="form-spk-step" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none">
+                        <option value="1">1. Antrean</option>
+                        <option value="2">2. Pre-Treatment / Sandblast</option>
+                        <option value="3">3. Proses Spray Cat</option>
+                        <option value="4">4. Proses Oven</option>
+                        <option value="5">5. Quality Control</option>
+                        <option value="6">6. Selesai & Siap Kirim</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Foto QC per Item -->
+            <div class="border-t border-slate-100 pt-3 space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[9px] text-slate-400 font-bold uppercase">Foto Hasil QC & Lapangan</span>
+                    <label class="bg-slate-100 text-slate-600 text-[9px] font-bold px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-200 transition-all cursor-pointer flex items-center gap-1">
+                        <i class="fa-solid fa-camera"></i> Tambah Foto QC
+                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadPhotoFromDrawer(this, 'spk')">
+                    </label>
+                </div>
+                <div class="grid grid-cols-5 gap-2" id="spk-form-photos-container">
+                    <!-- Dynamic Photo Thumbnails -->
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex gap-2">
+                <button type="button" onclick="closeDrawer('drawer-spk')" class="w-1/2 bg-slate-100 text-slate-600 font-bold py-2.5 rounded uppercase text-[10px]">Batal</button>
+                <button type="submit" class="w-1/2 bg-brand-500 hover:bg-brand-600 transition-colors text-white font-extrabold py-2.5 rounded uppercase text-[10px]">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 3. DRAWER: BUAT & EDIT SURAT JALAN / DELIVERY -->
+    <div id="drawer-delivery" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-slate-100 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 id="drawer-delivery-title" class="text-xs font-black text-slate-900 uppercase tracking-wider">Surat Jalan Parsial</h3>
+            <button onclick="closeDrawer('drawer-delivery')" class="text-slate-400 hover:text-slate-900"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form onsubmit="saveSuratJalan(event)" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs no-scrollbar">
+            <input type="hidden" id="form-sj-id">
+
+            <div>
+                <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Pilih Item Kerja Selesai</label>
+                <select id="form-sj-item-selector" onchange="updateSJKuantitasInfo()" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none">
+                    <!-- Dynamic Options -->
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Jumlah Dikirim</label>
+                    <input type="number" required min="1" id="form-sj-qty" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none">
+                    <span id="sj-qty-info" class="text-[9px] text-slate-400 mt-0.5 block font-bold leading-tight"></span>
+                </div>
+                <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Driver & Kendaraan</label>
+                    <input type="text" required id="form-sj-kurir" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none" placeholder="Budi - Box B 9482 CSX">
+                </div>
+            </div>
+
+            <!-- Bukti Foto Serah Terima -->
+            <div class="border-t border-slate-100 pt-3 space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[9px] text-slate-400 font-bold uppercase">Foto Bukti Packing / Muat Kargo</span>
+                    <label class="bg-slate-100 text-slate-600 text-[9px] font-bold px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-200 transition-all cursor-pointer flex items-center gap-1">
+                        <i class="fa-solid fa-camera"></i> Tambah Foto Kirim
+                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadPhotoFromDrawer(this, 'sj')">
+                    </label>
+                </div>
+                <div class="grid grid-cols-5 gap-2" id="sj-form-photos-container">
+                    <!-- Dynamic Photo Thumbnails -->
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex gap-2">
+                <button type="button" onclick="closeDrawer('drawer-delivery')" class="w-1/2 bg-slate-100 text-slate-600 font-bold py-2.5 rounded uppercase text-[10px]">Batal</button>
+                <button type="submit" class="w-1/2 bg-brand-500 hover:bg-brand-600 transition-colors text-white font-extrabold py-2.5 rounded uppercase text-[10px]">Simpan Data</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 4. DRAWER: EDIT & ADD CUSTOMER -->
+    <div id="drawer-customer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-slate-100 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 id="drawer-customer-title" class="text-xs font-black text-slate-900 uppercase tracking-wider">Kelola Pelanggan</h3>
+            <button onclick="closeDrawer('drawer-customer')" class="text-slate-400 hover:text-slate-900"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form onsubmit="saveCustomer(event)" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs no-scrollbar">
+            <input type="hidden" id="form-cust-id">
+            <div>
+                <label class="block text-[9px] text-slate-400 font-bold mb-1 uppercase">Nama Perusahaan / Klien</label>
+                <input type="text" required id="form-cust-name" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none" placeholder="PT. Sukses Mulia">
+            </div>
+            <div>
+                <label class="block text-[9px] text-slate-400 font-bold mb-1 uppercase">No. Handphone / WhatsApp</label>
+                <input type="text" required id="form-cust-phone" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none" placeholder="081234567xxx">
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex gap-2">
+                <button type="button" onclick="closeDrawer('drawer-customer')" class="w-1/2 bg-slate-100 text-slate-600 font-bold py-2.5 rounded uppercase text-[10px]">Batal</button>
+                <button type="submit" class="w-1/2 bg-brand-500 hover:bg-brand-600 text-white font-bold py-2.5 rounded uppercase text-[10px]">Simpan Pelanggan</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 5. DRAWER: EDIT & ADD COLOR -->
+    <div id="drawer-color" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-slate-100 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 id="drawer-color-title" class="text-xs font-black text-slate-900 uppercase tracking-wider">Kelola Katalog Warna</h3>
+            <button onclick="closeDrawer('drawer-color')" class="text-slate-400 hover:text-slate-900"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form onsubmit="saveColor(event)" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs no-scrollbar">
+            <input type="hidden" id="form-col-id">
+            <div>
+                <label class="block text-[9px] text-slate-400 font-bold mb-1 uppercase">Nama Warna</label>
+                <input type="text" required id="form-col-name" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none" placeholder="Industrial Grey">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[9px] text-slate-400 font-bold mb-1 uppercase">Kode RAL</label>
+                    <input type="text" required id="form-col-ral" class="w-full bg-slate-50 text-slate-800 rounded px-3 py-2 border border-slate-200 focus:outline-none" placeholder="RAL 7016">
+                </div>
+                <div>
+                    <label class="block text-[9px] text-slate-400 font-bold mb-1 uppercase">Warna Hex Visual</label>
+                    <input type="color" id="form-col-hex" class="w-full bg-slate-50 h-[38px] rounded px-1 border border-slate-200 focus:outline-none" value="#334155">
+                </div>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex gap-2">
+                <button type="button" onclick="closeDrawer('drawer-color')" class="w-1/2 bg-slate-100 text-slate-600 font-bold py-2.5 rounded uppercase text-[10px]">Batal</button>
+                <button type="submit" class="w-1/2 bg-brand-500 hover:bg-brand-600 text-white font-bold py-2.5 rounded uppercase text-[10px]">Simpan Warna</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 6. DRAWER: DETAIL & EDIT FOTO (PHOTO CRUD HELPER) -->
+    <div id="drawer-photo-detail" class="fixed top-0 right-0 z-[60] h-full w-full max-w-md bg-white border-l border-slate-100 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-image text-brand-500"></i> Detail & Deskripsi Foto
+            </h3>
+            <button onclick="closeDrawer('drawer-photo-detail')" class="text-slate-400 hover:text-slate-900"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs no-scrollbar">
+            <!-- Context Identifiers -->
+            <input type="hidden" id="photo-context-type">
+            <input type="hidden" id="photo-context-id">
+            <input type="hidden" id="photo-subcontext-id">
+            <input type="hidden" id="photo-item-id">
+
+            <!-- High Res Photo Preview -->
+            <div class="bg-slate-50 p-1.5 rounded border border-slate-100 overflow-hidden shadow-inner flex items-center justify-center">
+                <img id="photo-detail-img" src="" class="w-full h-auto object-contain rounded max-h-72" alt="Preview">
+            </div>
+
+            <!-- Edit Photo Caption -->
+            <div>
+                <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase">Keterangan / Keterangan Visual</label>
+                <textarea id="photo-detail-caption" class="w-full bg-slate-50 text-slate-800 rounded p-3 border border-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500" rows="3" placeholder="Ketik keterangan detil foto disini..."></textarea>
+            </div>
+
+            <!-- Photo Meta Information -->
+            <div class="bg-slate-50 rounded p-3 border border-slate-100 space-y-2 text-[10px] text-slate-500">
+                <div class="flex justify-between">
+                    <span>Sumber Dokumentasi:</span>
+                    <strong class="text-slate-700 uppercase" id="photo-meta-source">-</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span>Tanggal Unggah:</span>
+                    <strong class="text-slate-700" id="photo-meta-date">-</strong>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex gap-2">
+                <!-- Delete Photo Button -->
+                <button type="button" onclick="deleteCurrentPhoto()" class="w-1/2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded uppercase text-[10px] flex items-center justify-center gap-1 transition-colors">
+                    <i class="fa-solid fa-trash-can"></i> Hapus Foto
+                </button>
+                <!-- Save Caption Update Button -->
+                <button type="button" onclick="updateCurrentPhotoCaption()" class="w-1/2 bg-brand-500 hover:bg-brand-600 transition-colors text-white font-extrabold py-2.5 rounded uppercase text-[10px] flex items-center justify-center gap-1 shadow-sm">
+                    <i class="fa-solid fa-circle-check"></i> Simpan Deskripsi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Notification Toast -->
+    <div id="custom-toast" class="fixed top-4 inset-x-4 md:max-w-xs md:left-auto md:right-4 z-[100] bg-white border border-brand-500 text-slate-800 px-4 py-3 rounded shadow-2xl flex items-center gap-3 transform translate-y-[-100px] opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="w-5 h-5 rounded bg-brand-500 flex items-center justify-center text-white text-[10px]">
+            <i class="fa-solid fa-circle-info" id="toast-icon"></i>
+        </div>
+        <p class="text-[11px] font-bold" id="toast-message">Notifikasi</p>
+    </div>
+
+    <script>
+        // Data master dan transaksi bengkel
+        let database = {
+            customers: [
+                { id: 1, nama: 'PT. Pagar Perkasa Mandiri', phone: '0812-9011-2342' },
+                { id: 2, nama: 'CV. Karya Besi Indah', phone: '0853-2211-9800' },
+                { id: 3, nama: 'Bapak Ahmad Sanjaya', phone: '0821-4322-1111' }
+            ],
+            colors: [
+                { id: 1, nama: 'Jet Black Sand', ral: 'RAL 9005', hex: '#0a0a0a' },
+                { id: 2, nama: 'Signal White Matte', ral: 'RAL 9003', hex: '#f8fafc' },
+                { id: 3, nama: 'Anthracite Grey', ral: 'RAL 7016', hex: '#334155' },
+                { id: 4, nama: 'Candy Red Metallic', ral: 'RAL 3002', hex: '#991b1b' }
+            ],
+            invoices: [
+                {
+                    id: 1,
+                    noInvoice: 'INV-2026-0601',
+                    tgl: '05 Juni 2026',
+                    customerId: 1,
+                    logisticMethod: 'PICKUP BENGKEL',
+                    catatanFisik: 'Kondisi pagar karat tebal di tiang tengah bagian bawah.',
+                    statusSelesai: false,
+                    photos: [
+                        { id: 10001, url: 'https://images.unsplash.com/photo-1590055531819-33dc0ba2bf0d?auto=format&fit=crop&w=350&q=80', caption: 'Karat tebal pada tumpuan tiang utama pintu gerbang.' }
+                    ],
+                    spkItems: [
+                        { id: 101, nama: 'Pagar Utama (Besi Tempa)', qty: 2, colorId: 1, finishing: 'Sand Textured', currentStep: 4, statusName: 'PROSES OVEN', photos: [
+                            { id: 10101, url: 'https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=350&q=80', caption: 'Spray cat warna pasir halus selesai di-oven 15 menit.' }
+                        ] },
+                        { id: 102, nama: 'Pintu Gerbang Samping', qty: 1, colorId: 1, finishing: 'Sand Textured', currentStep: 3, statusName: 'PROSES SPRAY CAT', photos: [] }
+                    ]
+                },
+                {
+                    id: 2,
+                    noInvoice: 'INV-2026-0602',
+                    tgl: '05 Juni 2026',
+                    customerId: 2,
+                    logisticMethod: 'ANTAR MANDIRI',
+                    catatanFisik: 'Tiang tangga spiral aman, plat penutup sedikit beroli.',
+                    statusSelesai: false,
+                    photos: [],
+                    spkItems: [
+                        { id: 201, nama: 'Tangga Spiral (Besi Struktur)', qty: 1, colorId: 2, finishing: 'Smooth Matte', currentStep: 6, statusName: 'SIAP KIRIM', photos: [] },
+                        { id: 202, nama: 'Anak Tangga Cadangan', qty: 12, colorId: 3, finishing: 'Smooth Matte', currentStep: 6, statusName: 'SIAP KIRIM', photos: [] }
+                    ]
+                }
+            ],
+            suratJalan: [
+                {
+                    id: 'SJ-2026-0601-A',
+                    noInvoice: 'INV-2026-0602',
+                    spkId: 201,
+                    spkNama: 'Tangga Spiral (Besi Struktur)',
+                    qty: 1,
+                    tgl: '05 Juni 2026',
+                    kurir: 'Driver CV Karya Besi - Mobil Box (B 9482 CSX)',
+                    photos: [
+                        { id: 30001, url: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=350&q=80', caption: 'Kargo termuat di bak belakang mobil box.' }
+                    ]
+                }
+            ]
+        };
+
+        // NAVIGATION CONTROLLER
+        function switchSection(sectionId) {
+            const sections = ['dashboard', 'ttbm', 'spk', 'sj', 'master'];
+            sections.forEach(s => {
+                const el = document.getElementById(`section-${s}`);
+                const navBtn = document.getElementById(`nav-${s}`);
+                if (s === sectionId) {
+                    el.classList.remove('hidden');
+                    navBtn.className = "flex-shrink-0 px-3 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 bg-slate-900 text-white shadow-sm";
+                } else {
+                    el.classList.add('hidden');
+                    navBtn.className = "flex-shrink-0 px-3 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 text-slate-500 hover:text-slate-900";
+                }
+            });
+
+            if (sectionId === 'dashboard') renderDashboard();
+            else if (sectionId === 'ttbm') renderInvoices();
+            else if (sectionId === 'spk') { populateSPKFilters(); renderSPKList(); }
+            else if (sectionId === 'sj') renderSuratJalanSection();
+            else if (sectionId === 'master') renderMasterData();
+        }
+
+        // CUSTOM TOAST NOTIFICATION
+        function showNotification(message, type = 'info') {
+            const toast = document.getElementById('custom-toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+            if (type === 'success') {
+                toast.className = 'fixed top-4 inset-x-4 md:max-w-xs md:left-auto md:right-4 z-[100] bg-white border border-emerald-500 text-slate-800 px-4 py-3 rounded shadow-2xl flex items-center gap-3 transform transition-all duration-300';
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-500';
+            } else if (type === 'error') {
+                toast.className = 'fixed top-4 inset-x-4 md:max-w-xs md:left-auto md:right-4 z-[100] bg-white border border-rose-500 text-slate-800 px-4 py-3 rounded shadow-2xl flex items-center gap-3 transform transition-all duration-300';
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-500';
+            } else {
+                toast.className = 'fixed top-4 inset-x-4 md:max-w-xs md:left-auto md:right-4 z-[100] bg-white border border-brand-500 text-slate-800 px-4 py-3 rounded shadow-2xl flex items-center gap-3 transform transition-all duration-300';
+                toastIcon.className = 'fa-solid fa-circle-info text-brand-500';
+            }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2500);
+        }
+
+        // DRAWER CONTROLLERS
+        function openDrawer(drawerId) {
+            const backdrop = document.getElementById('drawer-backdrop');
+            const drawer = document.getElementById(drawerId);
+            
+            backdrop.classList.remove('hidden');
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                drawer.classList.remove('translate-x-full');
+            }, 10);
+        }
+
+        function closeDrawer(drawerId) {
+            const backdrop = document.getElementById('drawer-backdrop');
+            const drawer = document.getElementById(drawerId);
+            
+            drawer.classList.add('translate-x-full');
+            backdrop.classList.add('opacity-0');
+            
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+            }, 300);
+        }
+
+        function closeAllDrawers() {
+            const drawers = ['drawer-invoice', 'drawer-spk', 'drawer-delivery', 'drawer-customer', 'drawer-color', 'drawer-photo-detail'];
+            drawers.forEach(d => closeDrawer(d));
+        }
+
+        // ==================== RENDERING: DASHBOARD ====================
+        function renderDashboard() {
+            let activeInvCount = database.invoices.filter(inv => !inv.statusSelesai).length;
+            document.getElementById('stat-active-invoices').innerText = activeInvCount;
+
+            let ovenCount = 0;
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(item => {
+                    if (item.currentStep === 4) ovenCount += item.qty;
+                });
+            });
+            document.getElementById('stat-oven-items').innerText = ovenCount;
+
+            let readyCount = 0;
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(item => {
+                    if (item.currentStep === 6) {
+                        let shipped = database.suratJalan
+                            .filter(sj => sj.spkId === item.id)
+                            .reduce((sum, sj) => sum + sj.qty, 0);
+                        readyCount += (item.qty - shipped);
+                    }
+                });
+            });
+            document.getElementById('stat-ready-deliver').innerText = readyCount;
+            document.getElementById('stat-completed-today').innerText = database.suratJalan.length;
+
+            let colorCounters = {};
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(item => {
+                    if (item.currentStep >= 1 && item.currentStep < 6) {
+                        colorCounters[item.colorId] = (colorCounters[item.colorId] || 0) + item.qty;
+                    }
+                });
+            });
+
+            const colorOptContainer = document.getElementById('color-queue-optimization');
+            colorOptContainer.innerHTML = '';
+            let sortedColors = Object.entries(colorCounters).sort((a, b) => b[1] - a[1]);
+            
+            if (sortedColors.length === 0) {
+                colorOptContainer.innerHTML = `<p class="col-span-3 text-center text-[10px] text-slate-400 py-2">Tidak ada pengerjaan berjalan</p>`;
+            } else {
+                sortedColors.slice(0, 3).forEach(([colorId, qty]) => {
+                    const col = database.colors.find(c => c.id == colorId);
+                    if (col) {
+                        colorOptContainer.innerHTML += `
+                            <div class="bg-slate-50 p-2.5 rounded border border-slate-100 flex items-center gap-2">
+                                <div class="w-3 h-3 rounded border border-slate-200" style="background-color: ${col.hex};"></div>
+                                <div class="truncate">
+                                    <h4 class="text-[9px] font-extrabold text-slate-800 leading-none truncate">${col.nama}</h4>
+                                    <span class="text-[8px] text-brand-500 font-bold mt-0.5 block">${qty} Unit Antrean</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            const jobsContainer = document.getElementById('dashboard-jobs-container');
+            jobsContainer.innerHTML = '';
+
+            database.invoices.forEach(inv => {
+                const client = database.customers.find(c => c.id === inv.customerId);
+                let totalSteps = inv.spkItems.length * 6;
+                let currentStepsSum = inv.spkItems.reduce((acc, obj) => acc + obj.currentStep, 0);
+                let percentage = Math.round((currentStepsSum / totalSteps) * 100);
+
+                jobsContainer.innerHTML += `
+                    <div onclick="editInvoice(${inv.id})" class="bg-slate-50 p-3 rounded border border-slate-100 flex items-center justify-between text-xs cursor-pointer hover:border-brand-500/55 transition-all">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <strong class="text-slate-800 font-black">${inv.noInvoice}</strong>
+                                <span class="text-[9px] text-slate-500 font-semibold">| ${client ? client.nama : 'Unknown'}</span>
+                            </div>
+                            <span class="text-[9px] text-slate-400 mt-0.5 block">Kargo pengerjaan: ${inv.spkItems.length} SPK</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-bold text-brand-500 text-[10px] block mb-1">${percentage}% Selesai</span>
+                            <div class="w-20 bg-slate-200 rounded h-1 overflow-hidden">
+                                <div class="bg-brand-500 h-full rounded" style="width: ${percentage}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ==================== RENDERING: TTBM & INVOICES ====================
+        function renderInvoices(filterCustomerId = 'ALL') {
+            const tagsContainer = document.getElementById('customer-filter-tags');
+            tagsContainer.innerHTML = database.customers.map(c => `
+                <button onclick="renderInvoices(${c.id})" class="flex-shrink-0 px-2.5 py-1 bg-slate-50 border border-slate-200 hover:border-slate-300 text-[10px] font-bold rounded text-slate-600 transition-colors">
+                    ${c.nama}
+                </button>
+            `).join('');
+
+            const listContainer = document.getElementById('invoice-list-container');
+            listContainer.innerHTML = '';
+
+            const filteredInvoices = filterCustomerId === 'ALL' 
+                ? database.invoices 
+                : database.invoices.filter(i => i.customerId === filterCustomerId);
+
+            if (filteredInvoices.length === 0) {
+                listContainer.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Tidak ada invoice untuk filter ini.</p>`;
+                return;
+            }
+
+            filteredInvoices.forEach(inv => {
+                const client = database.customers.find(c => c.id === inv.customerId);
+                
+                listContainer.innerHTML += `
+                    <div class="bg-white border border-slate-100 rounded p-4 shadow-sm space-y-3.5 hover:border-brand-500/55 transition-all">
+                        <div class="flex justify-between items-start border-b border-slate-100 pb-2.5">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="text-xs font-black text-slate-800">${inv.noInvoice}</h4>
+                                    <span class="text-[8px] bg-brand-50 text-brand-500 px-2 py-0.5 border border-brand-100 rounded font-extrabold">${inv.logisticMethod}</span>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-1">Klien: <strong class="text-slate-600">${client ? client.nama : 'Unknown'}</strong></p>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="text-[9px] text-slate-400 font-bold">${inv.tgl}</span>
+                                <button onclick="editInvoice(${inv.id})" class="text-[10px] text-brand-500 font-extrabold hover:underline flex items-center gap-1">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SPK list inside this invoice -->
+                        <div class="space-y-2">
+                            <span class="text-[9px] text-slate-400 uppercase tracking-wider block font-bold">Instruksi Kerja (SPK) Lapangan</span>
+                            <div class="divide-y divide-slate-100">
+                                ${inv.spkItems.map(item => {
+                                    const col = database.colors.find(c => c.id === item.colorId);
+                                    return `
+                                        <div onclick="openSPKItemEditor(${item.id}, ${inv.id})" class="py-2 flex justify-between items-center text-xs cursor-pointer hover:bg-slate-50 rounded px-1 transition-all">
+                                            <div>
+                                                <p class="font-bold text-slate-700">${item.nama}</p>
+                                                <p class="text-[9px] text-slate-400">Warna: ${col ? col.nama : 'RAL'} | Qty: <strong class="text-slate-600">${item.qty} Unit</strong></p>
+                                            </div>
+                                            <span class="text-[8px] font-extrabold uppercase bg-slate-100 text-slate-500 px-2 py-0.5 rounded border border-slate-200/50">
+                                                ${item.statusName}
+                                            </span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Foto Dokumentasi Masuk (TTBM) -->
+                        ${inv.photos && inv.photos.length > 0 ? `
+                        <div class="space-y-1.5">
+                            <span class="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Foto Barang Masuk (TTBM):</span>
+                            <div class="flex flex-wrap gap-2">
+                                ${inv.photos.map(p => `
+                                    <div onclick="openPhotoViewer('invoice', ${inv.id}, null, ${p.id}, '${p.url}', '${p.caption.replace(/'/g, "\\'")}')" class="w-12 h-12 bg-slate-50 border border-slate-100 rounded overflow-hidden cursor-pointer hover:opacity-80 transition-all relative">
+                                        <img src="${p.url}" class="w-full h-full object-cover">
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <!-- Catatan Pengecekan Lapangan -->
+                        <div class="bg-slate-50 p-2.5 rounded border border-slate-100 text-[10px] text-slate-500">
+                            <strong class="text-slate-700 uppercase block text-[8px] tracking-wide mb-0.5">Catatan Fisik Masuk:</strong>
+                            ${inv.catatanFisik || 'Tidak ada catatan fisik khusus.'}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ==================== RENDERING: SPK PRODUCTION ====================
+        function populateSPKFilters() {
+            const filterColorSelect = document.getElementById('filter-spk-color');
+            filterColorSelect.innerHTML = '<option value="ALL">Semua Warna</option>';
+            database.colors.forEach(col => {
+                filterColorSelect.innerHTML += `<option value="${col.id}">${col.nama} (${col.ral})</option>`;
+            });
+        }
+
+        function filterSPKProduction() {
+            renderSPKList();
+        }
+
+        function renderSPKList() {
+            const colorFilter = document.getElementById('filter-spk-color').value;
+            const stepFilter = document.getElementById('filter-spk-step').value;
+            const listContainer = document.getElementById('spk-production-list');
+            listContainer.innerHTML = '';
+
+            let matchesCount = 0;
+
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(item => {
+                    if (colorFilter !== 'ALL' && item.colorId != colorFilter) return;
+                    if (stepFilter !== 'ALL' && item.currentStep != stepFilter) return;
+
+                    matchesCount++;
+                    const col = database.colors.find(c => c.id === item.colorId);
+                    const steps = ['Antrean', 'Sandblast', 'Cat', 'Oven', 'QC', 'Siap Kirim'];
+                    
+                    const stepColors = Array.from({length: 6}, (_, i) => {
+                        const idx = i + 1;
+                        if (idx < item.currentStep) return 'bg-emerald-500';
+                        if (idx === item.currentStep) return item.currentStep === 6 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse';
+                        return 'bg-slate-200';
+                    });
+
+                    listContainer.innerHTML += `
+                        <div class="bg-white border border-slate-100 rounded p-4 space-y-3.5 shadow-sm" id="spk-card-${item.id}">
+                            <div class="flex justify-between items-start">
+                                <div onclick="openSPKItemEditor(${item.id}, ${inv.id})" class="cursor-pointer">
+                                    <span class="text-[8px] font-extrabold text-brand-500 bg-brand-50 border border-brand-100 px-2 py-0.5 rounded uppercase">SPK-0${item.id}</span>
+                                    <h4 class="text-xs font-black text-slate-800 mt-1.5 leading-tight hover:text-brand-500">${item.nama} <i class="fa-solid fa-pen text-[9px] ml-1"></i></h4>
+                                    <span class="text-[9px] text-slate-400 block mt-0.5">${inv.noInvoice}</span>
+                                </div>
+                                <span class="text-[10px] font-bold text-slate-500">Qty: <strong class="text-slate-800 text-xs">${item.qty} Unit</strong></span>
+                            </div>
+
+                            <!-- Spek Teknis -->
+                            <div class="flex flex-wrap gap-1.5 text-[9px]">
+                                <span class="px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-600 flex items-center gap-1.5">
+                                    <div class="w-2.5 h-2.5 rounded border border-slate-300" style="background-color: ${col ? col.hex : '#000'}"></div>
+                                    Warna: ${col ? col.nama : 'Custom'} (${col ? col.ral : 'Custom'})
+                                </span>
+                                <span class="px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-500">${item.finishing}</span>
+                            </div>
+
+                            <!-- Stepper Progres Dinamis -->
+                            <div class="bg-slate-50 p-2.5 rounded border border-slate-100 space-y-1.5">
+                                <div class="flex justify-between items-center text-[9px]">
+                                    <span class="text-slate-500 font-bold uppercase tracking-wider">Tahap Produksi</span>
+                                    <span class="font-bold ${item.currentStep === 6 ? 'text-emerald-600' : 'text-amber-500'}" id="status-label-${item.id}">${item.statusName}</span>
+                                </div>
+                                
+                                <div class="flex items-center justify-between gap-1 py-1">
+                                    ${steps.map((step, i) => `
+                                        <button onclick="setSPKStatus(${item.id}, '${step}', ${i+1})" class="w-full text-center focus:outline-none">
+                                            <div class="h-1.5 rounded transition-colors ${stepColors[i]}" id="step-${item.id}-${i+1}"></div>
+                                            <span class="text-[7px] text-slate-400 font-bold mt-0.5 block leading-none">${step}</span>
+                                        </button>
+                                        ${i < 5 ? `<i class="fa-solid fa-angle-right text-[7px] text-slate-300"></i>` : ''}
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Aksi & Dokumentasi QC -->
+                            <div class="flex justify-between items-center text-[10px]">
+                                <div class="flex items-center gap-1.5">
+                                    <label class="text-brand-500 font-extrabold bg-slate-50 border border-slate-200 rounded px-2.5 py-1 flex items-center gap-1 hover:bg-brand-50 hover:text-brand-600 transition-all cursor-pointer">
+                                        <i class="fa-solid fa-camera"></i> Foto QC
+                                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadDirectSPKPhoto(this, ${inv.id}, ${item.id})">
+                                    </label>
+                                    <div class="flex gap-1" id="item-photos-${item.id}">
+                                        ${item.photos.map(p => `
+                                            <div onclick="openPhotoViewer('spk', ${inv.id}, ${item.id}, ${p.id}, '${p.url}', '${p.caption.replace(/'/g, "\\'")}')" class="w-6 h-6 rounded overflow-hidden border border-slate-200 cursor-pointer hover:opacity-85 transition-all">
+                                                <img src="${p.url}" class="w-full h-full object-cover">
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <button onclick="returProduksi(${item.id})" class="text-rose-500 font-extrabold bg-rose-50 hover:bg-rose-100/60 border border-rose-200 rounded px-2.5 py-1 transition-all">
+                                    <i class="fa-solid fa-rotate-left"></i> Cat Ulang
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            if (matchesCount === 0) {
+                listContainer.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Tidak ada SPK aktif untuk kombinasi filter ini.</p>`;
+            }
+        }
+
+        function setSPKStatus(spkId, statusName, stepIndex) {
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(item => {
+                    if (item.id === spkId) {
+                        item.statusName = statusName.toUpperCase();
+                        item.currentStep = stepIndex;
+                        showNotification(`SPK-0${spkId} dipindahkan ke ${statusName}`, 'success');
+                    }
+                });
+            });
+            renderSPKList();
+        }
+
+        function returProduksi(spkId) {
+            setSPKStatus(spkId, 'Sandblast', 2);
+            showNotification(`SPK-0${spkId} ditolak QC! Mengulang pre-treatment.`, 'error');
+        }
+
+        // ==================== RENDERING: SURAT JALAN (DELIVERY) ====================
+        function renderSuratJalanSection() {
+            const itemSelector = document.getElementById('form-sj-item-selector');
+            itemSelector.innerHTML = '';
+
+            let hasReadyItems = false;
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(item => {
+                    const sentQty = database.suratJalan
+                        .filter(sj => sj.spkId === item.id)
+                        .reduce((sum, sj) => sum + sj.qty, 0);
+                    
+                    const leftQty = item.qty - sentQty;
+
+                    if (item.currentStep >= 5 && leftQty > 0) {
+                        hasReadyItems = true;
+                        itemSelector.innerHTML += `
+                            <option value="${item.id}">${inv.noInvoice} - SPK-0${item.id}: ${item.nama} (Sisa: ${leftQty} unit)</option>
+                        `;
+                    }
+                });
+            });
+
+            if (!hasReadyItems) {
+                itemSelector.innerHTML = `<option value="">Tidak ada pengerjaan selesai QC yang siap kirim</option>`;
+            }
+
+            updateSJKuantitasInfo();
+            renderSuratJalanList();
+        }
+
+        function updateSJKuantitasInfo() {
+            const selectVal = document.getElementById('form-sj-item-selector').value;
+            const qtyInput = document.getElementById('form-sj-qty');
+            const infoText = document.getElementById('sj-qty-info');
+
+            if (!selectVal) {
+                qtyInput.value = 0;
+                qtyInput.max = 0;
+                infoText.innerText = "Tidak ada barang siap kirim.";
+                return;
+            }
+
+            const spkId = parseInt(selectVal);
+            let selectedItem = null;
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(item => {
+                    if (item.id === spkId) selectedItem = item;
+                });
+            });
+
+            if (selectedItem) {
+                const totalSent = database.suratJalan
+                    .filter(sj => sj.spkId === spkId)
+                    .reduce((sum, sj) => sum + sj.qty, 0);
+
+                const maxDeliverable = selectedItem.qty - totalSent;
+                qtyInput.value = maxDeliverable;
+                qtyInput.max = maxDeliverable;
+                infoText.innerText = `Kapasitas kirim: Maksimal ${maxDeliverable} unit.`;
+            }
+        }
+
+        function saveSuratJalan(e) {
+            e.preventDefault();
+            const spkId = parseInt(document.getElementById('form-sj-item-selector').value);
+            const qty = parseInt(document.getElementById('form-sj-qty').value);
+            const kurir = document.getElementById('form-sj-kurir').value;
+            const sjId = document.getElementById('form-sj-id').value;
+
+            if (isNaN(spkId) || qty <= 0) {
+                showNotification("Pilihan barang atau kuantitas kirim salah!", "error");
+                return;
+            }
+
+            let sourceItem = null;
+            let sourceInvoice = null;
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(item => {
+                    if (item.id === spkId) {
+                        sourceItem = item;
+                        sourceInvoice = inv;
+                    }
+                });
+            });
+
+            if (!sourceItem) return;
+
+            // Membaca temporary photos yang terunggah dalam drawer
+            const photosContainer = document.getElementById('sj-form-photos-container');
+            const imagesList = [];
+            photosContainer.querySelectorAll('.sj-temp-photo').forEach(div => {
+                imagesList.push({
+                    id: parseInt(div.dataset.photoId),
+                    url: div.querySelector('img').src,
+                    caption: div.dataset.caption || 'Foto Bukti Pengiriman'
+                });
+            });
+
+            if (sjId) {
+                // Editing existing Delivery
+                const idx = database.suratJalan.findIndex(s => s.id === sjId);
+                if (idx !== -1) {
+                    database.suratJalan[idx].spkId = spkId;
+                    database.suratJalan[idx].spkNama = sourceItem.nama;
+                    database.suratJalan[idx].qty = qty;
+                    database.suratJalan[idx].kurir = kurir;
+                    database.suratJalan[idx].photos = imagesList;
+                }
+                showNotification(`Surat Jalan ${sjId} diperbarui!`, 'success');
+            } else {
+                // Creating new Delivery
+                const sjCode = `SJ-2026-0601-${String.fromCharCode(65 + database.suratJalan.length)}`;
+                const newSJ = {
+                    id: sjCode,
+                    noInvoice: sourceInvoice.noInvoice,
+                    spkId: spkId,
+                    spkNama: sourceItem.nama,
+                    qty: qty,
+                    tgl: "05 Juni 2026",
+                    kurir: kurir,
+                    photos: imagesList
+                };
+                database.suratJalan.push(newSJ);
+                showNotification(`Surat Jalan ${sjCode} diterbitkan!`, 'success');
+            }
+
+            closeDrawer('drawer-delivery');
+            renderSuratJalanSection();
+        }
+
+        function renderSuratJalanList() {
+            const container = document.getElementById('surat-jalan-list');
+            container.innerHTML = database.suratJalan.map(sj => `
+                <div class="bg-white border border-slate-100 p-3.5 rounded flex justify-between items-center text-xs shadow-sm hover:border-brand-500/55 transition-all">
+                    <div class="space-y-1" onclick="editDelivery('${sj.id}')">
+                        <div class="flex items-center gap-1.5 cursor-pointer">
+                            <span class="font-black text-slate-800">#${sj.id}</span>
+                            <span class="text-[8px] px-1.5 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded font-bold uppercase">Parsial</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400">
+                            Logistik: <strong class="text-slate-600">${sj.kurir}</strong>
+                        </p>
+                        <div class="text-[10px] text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded border border-slate-100 mt-1">
+                            <i class="fa-solid fa-box text-brand-500 mr-1 text-[8px]"></i> ${sj.spkNama} (${sj.qty} Unit) - <strong class="text-slate-400">${sj.noInvoice}</strong>
+                        </div>
+                    </div>
+                    <div class="flex gap-1 ml-2">
+                        ${sj.photos && sj.photos.length > 0 ? sj.photos.map(p => `
+                            <div onclick="openPhotoViewer('sj', null, null, ${p.id}, '${p.url}', '${p.caption.replace(/'/g, "\\'")}', '${sj.id}')" class="w-10 h-10 rounded overflow-hidden border border-slate-200 cursor-pointer hover:opacity-80 transition-all">
+                                <img src="${p.url}" class="w-full h-full object-cover">
+                            </div>
+                        `).join('') : '<span class="text-[9px] text-slate-300 italic">No Foto</span>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== RENDERING: MASTER DATA ====================
+        function renderMasterData() {
+            const custContainer = document.getElementById('master-customers-list');
+            custContainer.innerHTML = database.customers.map(c => `
+                <div onclick="editCustomer(${c.id})" class="py-2.5 flex justify-between items-center text-xs hover:bg-slate-50 rounded px-1.5 cursor-pointer transition-all">
+                    <div>
+                        <p class="font-bold text-slate-800 hover:text-brand-500">${c.nama} <i class="fa-solid fa-pen text-[8px] ml-1"></i></p>
+                        <p class="text-[10px] text-slate-400">WhatsApp: ${c.phone}</p>
+                    </div>
+                    <i class="fa-solid fa-address-book text-slate-300"></i>
+                </div>
+            `).join('');
+
+            const colContainer = document.getElementById('master-colors-list');
+            colContainer.innerHTML = database.colors.map(c => `
+                <div onclick="editColor(${c.id})" class="bg-slate-50 p-2.5 rounded border border-slate-100 flex items-center justify-between shadow-sm hover:border-brand-500/55 transition-all cursor-pointer">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-4 h-4 rounded border border-slate-200 flex-shrink-0" style="background-color: ${c.hex};"></div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800 leading-none">${c.nama}</p>
+                            <span class="text-[9px] text-slate-400 font-mono mt-0.5 block">${c.ral}</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-palette text-[10px] text-slate-300"></i>
+                </div>
+            `).join('');
+        }
+
+        // ==================== PHOTO CRUD & DRAWER HANDLERS ====================
+
+        // Mengunggah foto dari dalam Drawer form (Invoices, SPK, ataupun SJ)
+        function uploadPhotoFromDrawer(input, type) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newPhoto = {
+                        id: Date.now(),
+                        url: e.target.result,
+                        caption: 'Foto baru. Ketuk untuk edit keterangan.'
+                    };
+
+                    if (type === 'ttbm') {
+                        renderTempDrawerPhoto('invoice-form-photos-container', newPhoto, 'ttbm');
+                    } else if (type === 'spk') {
+                        renderTempDrawerPhoto('spk-form-photos-container', newPhoto, 'spk');
+                    } else if (type === 'sj') {
+                        renderTempDrawerPhoto('sj-form-photos-container', newPhoto, 'sj');
+                    }
+                    showNotification("Foto berhasil ditambahkan ke formulir!", "success");
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Mengunggah langsung foto QC lapangan dari daftar SPK (tanpa buka drawer spk)
+        function uploadDirectSPKPhoto(input, invoiceId, spkItemId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newPhoto = {
+                        id: Date.now(),
+                        url: e.target.result,
+                        caption: 'Foto QC Lapangan.'
+                    };
+
+                    const invoice = database.invoices.find(i => i.id === invoiceId);
+                    if (invoice) {
+                        const item = invoice.spkItems.find(s => s.id === spkItemId);
+                        if (item) {
+                            if (!item.photos) item.photos = [];
+                            item.photos.push(newPhoto);
+                            showNotification("Foto QC Lapangan ditambahkan!", "success");
+                            renderSPKList();
+                        }
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Render thumbnail foto temporer di dalam formulir drawer
+        function renderTempDrawerPhoto(containerId, photo, type) {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = `${type}-temp-photo w-12 h-12 bg-slate-50 border border-slate-200 rounded overflow-hidden relative cursor-pointer hover:opacity-85 transition-all`;
+            div.dataset.photoId = photo.id;
+            div.dataset.caption = photo.caption;
+            
+            div.innerHTML = `<img src="${photo.url}" class="w-full h-full object-cover">`;
+            div.onclick = function() {
+                openPhotoViewer(type, null, null, photo.id, photo.url, div.dataset.caption);
+            };
+            container.appendChild(div);
+        }
+
+        // Membuka Detail & Edit Viewer Foto
+        function openPhotoViewer(contextType, contextId, subcontextId, photoId, url, caption, extraId = null) {
+            document.getElementById('photo-context-type').value = contextType;
+            document.getElementById('photo-context-id').value = contextId || '';
+            document.getElementById('photo-subcontext-id').value = subcontextId || '';
+            document.getElementById('photo-item-id').value = photoId;
+            if (extraId) {
+                document.getElementById('photo-context-id').value = extraId; // Untuk context SJ ID
+            }
+
+            document.getElementById('photo-detail-img').src = url;
+            document.getElementById('photo-detail-caption').value = caption;
+
+            document.getElementById('photo-meta-source').innerText = contextType.toUpperCase();
+            document.getElementById('photo-meta-date').innerText = new Date(photoId).toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            openDrawer('drawer-photo-detail');
+        }
+
+        // Memperbarui caption / deskripsi foto (Update)
+        function updateCurrentPhotoCaption() {
+            const contextType = document.getElementById('photo-context-type').value;
+            const contextId = document.getElementById('photo-context-id').value;
+            const subcontextId = document.getElementById('photo-subcontext-id').value;
+            const photoId = parseInt(document.getElementById('photo-item-id').value);
+            const newCaption = document.getElementById('photo-detail-caption').value;
+
+            if (contextType === 'ttbm' || contextType === 'spk' || contextType === 'sj') {
+                // Edit di level formulir temporer sebelum disubmit ke database
+                let foundTemp = false;
+                document.querySelectorAll(`.${contextType}-temp-photo`).forEach(div => {
+                    if (parseInt(div.dataset.photoId) === photoId) {
+                        div.dataset.caption = newCaption;
+                        foundTemp = true;
+                    }
+                });
+                if (foundTemp) {
+                    showNotification("Deskripsi foto formulir disimpan!", "success");
+                    closeDrawer('drawer-photo-detail');
+                    return;
+                }
+            }
+
+            // Edit di level database yang sudah tersimpan
+            if (contextType === 'invoice') {
+                const inv = database.invoices.find(i => i.id === parseInt(contextId));
+                if (inv && inv.photos) {
+                    const p = inv.photos.find(photo => photo.id === photoId);
+                    if (p) p.caption = newCaption;
+                }
+                renderInvoices();
+            } else if (contextType === 'spk' && contextId) {
+                const inv = database.invoices.find(i => i.id === parseInt(contextId));
+                if (inv) {
+                    const spk = inv.spkItems.find(s => s.id === parseInt(subcontextId));
+                    if (spk && spk.photos) {
+                        const p = spk.photos.find(photo => photo.id === photoId);
+                        if (p) p.caption = newCaption;
+                    }
+                }
+                renderSPKList();
+            } else if (contextType === 'sj') {
+                const sj = database.suratJalan.find(s => s.id === contextId);
+                if (sj && sj.photos) {
+                    const p = sj.photos.find(photo => photo.id === photoId);
+                    if (p) p.caption = newCaption;
+                }
+                renderSuratJalanList();
+            }
+
+            showNotification("Keterangan foto berhasil diperbarui!", "success");
+            closeDrawer('drawer-photo-detail');
+        }
+
+        // Menghapus foto dari database / formulir (Delete)
+        function deleteCurrentPhoto() {
+            const contextType = document.getElementById('photo-context-type').value;
+            const contextId = document.getElementById('photo-context-id').value;
+            const subcontextId = document.getElementById('photo-subcontext-id').value;
+            const photoId = parseInt(document.getElementById('photo-item-id').value);
+
+            // Cek jika masih di level formulir temporer
+            let foundTemp = false;
+            document.querySelectorAll(`.${contextType}-temp-photo`).forEach(div => {
+                if (parseInt(div.dataset.photoId) === photoId) {
+                    div.remove();
+                    foundTemp = true;
+                }
+            });
+            if (foundTemp) {
+                showNotification("Foto terhapus dari formulir!", "info");
+                closeDrawer('drawer-photo-detail');
+                return;
+            }
+
+            // Hapus dari database tersimpan
+            if (contextType === 'invoice') {
+                const inv = database.invoices.find(i => i.id === parseInt(contextId));
+                if (inv && inv.photos) {
+                    inv.photos = inv.photos.filter(photo => photo.id !== photoId);
+                }
+                renderInvoices();
+            } else if (contextType === 'spk') {
+                const inv = database.invoices.find(i => i.id === parseInt(contextId));
+                if (inv) {
+                    const spk = inv.spkItems.find(s => s.id === parseInt(subcontextId));
+                    if (spk && spk.photos) {
+                        spk.photos = spk.photos.filter(photo => photo.id !== photoId);
+                    }
+                }
+                renderSPKList();
+            } else if (contextType === 'sj') {
+                const sj = database.suratJalan.find(s => s.id === contextId);
+                if (sj && sj.photos) {
+                    sj.photos = sj.photos.filter(photo => photo.id !== photoId);
+                }
+                renderSuratJalanList();
+            }
+
+            showNotification("Dokumentasi foto berhasil dihapus!", "success");
+            closeDrawer('drawer-photo-detail');
+        }
+
+        // ==================== EDIT & ADD DRAWERS CORE OPERATIONS ====================
+        
+        // 1. INVOICE / TTBM DRAWERS
+        function openInvoiceDrawer() {
+            document.getElementById('drawer-invoice-title').innerText = "Terima Barang & Buka Invoice";
+            document.getElementById('form-invoice-id').value = '';
+            
+            const custSelect = document.getElementById('invoice-form-customer');
+            custSelect.innerHTML = database.customers.map(c => `<option value="${c.id}">${c.nama}</option>`).join('');
+            
+            document.getElementById('invoice-form-logistik').value = 'PICKUP BENGKEL';
+            document.getElementById('invoice-form-fisik').value = '';
+            document.getElementById('invoice-form-status').value = 'false';
+
+            document.getElementById('invoice-form-photos-container').innerHTML = '';
+
+            const itemsContainer = document.getElementById('invoice-items-form-container');
+            itemsContainer.innerHTML = '';
+            addInvoiceItemRow(); // Tambah baris kosong default
+
+            openDrawer('drawer-invoice');
+        }
+
+        function editInvoice(id) {
+            const inv = database.invoices.find(i => i.id === id);
+            if (!inv) return;
+
+            document.getElementById('drawer-invoice-title').innerText = `Edit Invoice ${inv.noInvoice}`;
+            document.getElementById('form-invoice-id').value = inv.id;
+            
+            const custSelect = document.getElementById('invoice-form-customer');
+            custSelect.innerHTML = database.customers.map(c => `
+                <option value="${c.id}" ${c.id === inv.customerId ? 'selected' : ''}>${c.nama}</option>
+            `).join('');
+
+            document.getElementById('invoice-form-logistik').value = inv.logisticMethod;
+            document.getElementById('invoice-form-fisik').value = inv.catatanFisik;
+            document.getElementById('invoice-form-status').value = String(inv.statusSelesai);
+
+            // Render existing photos
+            const photosContainer = document.getElementById('invoice-form-photos-container');
+            photosContainer.innerHTML = '';
+            if (inv.photos) {
+                inv.photos.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = "w-12 h-12 bg-slate-50 border border-slate-200 rounded overflow-hidden relative cursor-pointer hover:opacity-85 transition-all";
+                    div.innerHTML = `<img src="${p.url}" class="w-full h-full object-cover">`;
+                    div.onclick = function() {
+                        openPhotoViewer('invoice', inv.id, null, p.id, p.url, p.caption);
+                    };
+                    photosContainer.appendChild(div);
+                });
+            }
+
+            const itemsContainer = document.getElementById('invoice-items-form-container');
+            itemsContainer.innerHTML = '';
+
+            inv.spkItems.forEach(item => {
+                addInvoiceItemRow(item.nama, item.qty, item.colorId, item.finishing, item.id);
+            });
+
+            openDrawer('drawer-invoice');
+        }
+
+        function addInvoiceItemRow(nama = '', qty = 1, colorId = 1, finishing = 'Sand Textured', itemId = '') {
+            const container = document.getElementById('invoice-items-form-container');
+            const rowDiv = document.createElement('div');
+            rowDiv.className = "bg-slate-50 p-2.5 rounded border border-slate-100 grid grid-cols-12 gap-1.5 items-end relative invoice-item-row";
+            
+            const colorOptions = database.colors.map(col => `
+                <option value="${col.id}" ${col.id === colorId ? 'selected' : ''}>${col.nama} (${col.ral})</option>
+            `).join('');
+
+            rowDiv.innerHTML = `
+                <input type="hidden" class="row-item-id" value="${itemId}">
+                <div class="col-span-4">
+                    <label class="block text-[8px] text-slate-500 font-bold mb-0.5">Nama Konstruksi</label>
+                    <input type="text" required class="row-nama bg-white border border-slate-200 text-slate-800 rounded p-1.5 w-full text-[10px]" value="${nama}" placeholder="Nama barang">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-[8px] text-slate-500 font-bold mb-0.5">Qty</label>
+                    <input type="number" min="1" required class="row-qty bg-white border border-slate-200 text-slate-800 rounded p-1.5 w-full text-[10px]" value="${qty}">
+                </div>
+                <div class="col-span-3">
+                    <label class="block text-[8px] text-slate-500 font-bold mb-0.5">Warna Cat</label>
+                    <select class="row-warna bg-white border border-slate-200 text-slate-800 rounded p-1.5 w-full text-[10px]">
+                        ${colorOptions}
+                    </select>
+                </div>
+                <div class="col-span-3 flex gap-1 items-center">
+                    <div class="flex-1">
+                        <label class="block text-[8px] text-slate-500 font-bold mb-0.5">Finishing</label>
+                        <select class="row-finishing bg-white border border-slate-200 text-slate-800 rounded p-1.5 w-full text-[10px]">
+                            <option value="Smooth Matte" ${finishing === 'Smooth Matte' ? 'selected' : ''}>Smooth Matte</option>
+                            <option value="Smooth Glossy" ${finishing === 'Smooth Glossy' ? 'selected' : ''}>Smooth Glossy</option>
+                            <option value="Sand Textured" ${finishing === 'Sand Textured' ? 'selected' : ''}>Sand Textured</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-rose-500 hover:text-rose-400 mb-1 transition-colors"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                </div>
+            `;
+            container.appendChild(rowDiv);
+        }
+
+        function saveNewInvoice(e) {
+            e.preventDefault();
+            const invoiceId = document.getElementById('form-invoice-id').value;
+            const customerId = parseInt(document.getElementById('invoice-form-customer').value);
+            const logistik = document.getElementById('invoice-form-logistik').value;
+            const fisik = document.getElementById('invoice-form-fisik').value;
+            const statusSelesai = document.getElementById('invoice-form-status').value === 'true';
+
+            // Membaca temporary photos yang terunggah dalam drawer
+            const photosContainer = document.getElementById('invoice-form-photos-container');
+            const imagesList = [];
+            photosContainer.querySelectorAll('.ttbm-temp-photo').forEach(div => {
+                imagesList.push({
+                    id: parseInt(div.dataset.photoId),
+                    url: div.querySelector('img').src,
+                    caption: div.dataset.caption || 'Foto Kondisi Barang Masuk'
+                });
+            });
+
+            // Re-use existing photos if updating
+            if (invoiceId) {
+                const existingInv = database.invoices.find(i => i.id === parseInt(invoiceId));
+                if (existingInv && existingInv.photos) {
+                    existingInv.photos.forEach(p => {
+                        if (!imagesList.some(im => im.id === p.id)) {
+                            imagesList.push(p); // retain existing
+                        }
+                    });
+                }
+            }
+
+            const rows = document.querySelectorAll('.invoice-item-row');
+            const spkItems = [];
+            
+            rows.forEach((row, index) => {
+                const itemId = row.querySelector('.row-item-id').value;
+                const nama = row.querySelector('.row-nama').value;
+                const qty = parseInt(row.querySelector('.row-qty').value);
+                const colorId = parseInt(row.querySelector('.row-warna').value);
+                const finishing = row.querySelector('.row-finishing').value;
+
+                spkItems.push({
+                    id: itemId ? parseInt(itemId) : (Date.now() + index),
+                    nama: nama,
+                    qty: qty,
+                    colorId: colorId,
+                    finishing: finishing,
+                    currentStep: itemId ? (getStepOfSPK(parseInt(itemId))) : 1,
+                    statusName: itemId ? (getStatusNameOfSPK(parseInt(itemId))) : 'ANTREAN',
+                    photos: itemId ? (getPhotosOfSPK(parseInt(itemId))) : []
+                });
+            });
+
+            if (spkItems.length === 0) {
+                showNotification("Masukkan setidaknya 1 item pengerjaan!", "error");
+                return;
+            }
+
+            if (invoiceId) {
+                // Update Invoice
+                const idx = database.invoices.findIndex(i => i.id === parseInt(invoiceId));
+                if (idx !== -1) {
+                    database.invoices[idx].customerId = customerId;
+                    database.invoices[idx].logisticMethod = logistik;
+                    database.invoices[idx].catatanFisik = fisik;
+                    database.invoices[idx].statusSelesai = statusSelesai;
+                    database.invoices[idx].spkItems = spkItems;
+                    database.invoices[idx].photos = imagesList;
+                }
+                showNotification(`Invoice diperbarui!`, 'success');
+            } else {
+                // Create New Invoice
+                const newId = database.invoices.length + 1;
+                const newInvoice = {
+                    id: newId,
+                    noInvoice: `INV-2026-060${newId}`,
+                    tgl: '05 Juni 2026',
+                    customerId: customerId,
+                    logisticMethod: logistik,
+                    catatanFisik: fisik,
+                    statusSelesai: statusSelesai,
+                    spkItems: spkItems,
+                    photos: imagesList
+                };
+                database.invoices.push(newInvoice);
+                showNotification(`Invoice Baru & SPK berhasil diterbitkan!`, 'success');
+            }
+
+            closeDrawer('drawer-invoice');
+            renderInvoices();
+            renderDashboard();
+        }
+
+        function getStepOfSPK(spkId) {
+            let step = 1;
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(i => {
+                    if (i.id === spkId) step = i.currentStep;
+                });
+            });
+            return step;
+        }
+
+        function getStatusNameOfSPK(spkId) {
+            let name = 'ANTREAN';
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(i => {
+                    if (i.id === spkId) name = i.statusName;
+                });
+            });
+            return name;
+        }
+
+        function getPhotosOfSPK(spkId) {
+            let photos = [];
+            database.invoices.forEach(inv => {
+                inv.spkItems.forEach(i => {
+                    if (i.id === spkId) photos = i.photos || [];
+                });
+            });
+            return photos;
+        }
+
+        // 2. SPK DRAWERS EDITOR
+        function openSPKItemEditor(spkId, invoiceId) {
+            const invoice = database.invoices.find(i => i.id === invoiceId);
+            if (!invoice) return;
+            const item = invoice.spkItems.find(i => i.id === spkId);
+            if (!item) return;
+
+            document.getElementById('form-spk-id').value = spkId;
+            document.getElementById('form-spk-invoice-id').value = invoiceId;
+
+            document.getElementById('form-spk-nama').value = item.nama;
+            document.getElementById('form-spk-qty').value = item.qty;
+            document.getElementById('form-spk-finishing').value = item.finishing;
+            
+            const colorSelect = document.getElementById('form-spk-warna');
+            colorSelect.innerHTML = database.colors.map(col => `
+                <option value="${col.id}" ${col.id === item.colorId ? 'selected' : ''}>${col.nama} (${col.ral})</option>
+            `).join('');
+
+            document.getElementById('form-spk-step').value = String(item.currentStep);
+
+            // Render existing QC photos
+            const photosContainer = document.getElementById('spk-form-photos-container');
+            photosContainer.innerHTML = '';
+            if (item.photos) {
+                item.photos.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = "w-12 h-12 bg-slate-50 border border-slate-200 rounded overflow-hidden relative cursor-pointer hover:opacity-85 transition-all";
+                    div.innerHTML = `<img src="${p.url}" class="w-full h-full object-cover">`;
+                    div.onclick = function() {
+                        openPhotoViewer('spk', invoiceId, spkId, p.id, p.url, p.caption);
+                    };
+                    photosContainer.appendChild(div);
+                });
+            }
+
+            openDrawer('drawer-spk');
+        }
+
+        function saveSPKChanges(e) {
+            e.preventDefault();
+            const spkId = parseInt(document.getElementById('form-spk-id').value);
+            const invoiceId = parseInt(document.getElementById('form-spk-invoice-id').value);
+            
+            const nama = document.getElementById('form-spk-nama').value;
+            const qty = parseInt(document.getElementById('form-spk-qty').value);
+            const finishing = document.getElementById('form-spk-finishing').value;
+            const colorId = parseInt(document.getElementById('form-spk-warna').value);
+            const currentStep = parseInt(document.getElementById('form-spk-step').value);
+
+            const steps = ['Antrean', 'Sandblast', 'Cat', 'Oven', 'QC', 'Siap Kirim'];
+            const statusName = steps[currentStep - 1].toUpperCase();
+
+            // Membaca temporary photos yang terunggah dalam drawer
+            const photosContainer = document.getElementById('spk-form-photos-container');
+            const imagesList = [];
+            photosContainer.querySelectorAll('.spk-temp-photo').forEach(div => {
+                imagesList.push({
+                    id: parseInt(div.dataset.photoId),
+                    url: div.querySelector('img').src,
+                    caption: div.dataset.caption || 'Foto Hasil QC'
+                });
+            });
+
+            // Re-use existing photos if updating
+            const invoice = database.invoices.find(i => i.id === invoiceId);
+            if (invoice) {
+                const item = invoice.spkItems.find(i => i.id === spkId);
+                if (item) {
+                    if (item.photos) {
+                        item.photos.forEach(p => {
+                            if (!imagesList.some(im => im.id === p.id)) {
+                                imagesList.push(p);
+                            }
+                        });
+                    }
+
+                    item.nama = nama;
+                    item.qty = qty;
+                    item.finishing = finishing;
+                    item.colorId = colorId;
+                    item.currentStep = currentStep;
+                    item.statusName = statusName;
+                    item.photos = imagesList;
+                }
+            }
+
+            closeDrawer('drawer-spk');
+            renderSPKList();
+            showNotification(`Data SPK-0${spkId} berhasil diperbarui!`, 'success');
+        }
+
+        // 3. DELIVERY / SURAT JALAN DRAWERS
+        function openDeliveryDrawer() {
+            document.getElementById('drawer-delivery-title').innerText = "Buat Surat Jalan Parsial";
+            document.getElementById('form-sj-id').value = '';
+            document.getElementById('form-sj-kurir').value = '';
+            document.getElementById('sj-form-photos-container').innerHTML = '';
+            renderSuratJalanSection();
+            openDrawer('drawer-delivery');
+        }
+
+        function editDelivery(sjId) {
+            const sj = database.suratJalan.find(s => s.id === sjId);
+            if (!sj) return;
+
+            document.getElementById('drawer-delivery-title').innerText = `Edit Surat Jalan ${sj.id}`;
+            document.getElementById('form-sj-id').value = sj.id;
+            document.getElementById('form-sj-kurir').value = sj.kurir;
+
+            const itemSelector = document.getElementById('form-sj-item-selector');
+            itemSelector.innerHTML = `<option value="${sj.spkId}">${sj.spkNama} (${sj.noInvoice})</option>`;
+            
+            const qtyInput = document.getElementById('form-sj-qty');
+            qtyInput.value = sj.qty;
+
+            // Render existing delivery photos
+            const photosContainer = document.getElementById('sj-form-photos-container');
+            photosContainer.innerHTML = '';
+            if (sj.photos) {
+                sj.photos.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = "w-12 h-12 bg-slate-50 border border-slate-200 rounded overflow-hidden relative cursor-pointer hover:opacity-85 transition-all";
+                    div.innerHTML = `<img src="${p.url}" class="w-full h-full object-cover">`;
+                    div.onclick = function() {
+                        openPhotoViewer('sj', sj.id, null, p.id, p.url, p.caption);
+                    };
+                    photosContainer.appendChild(div);
+                });
+            }
+
+            openDrawer('drawer-delivery');
+        }
+
+        // 4. CUSTOMER DRAWERS
+        function openCustomerDrawer() {
+            document.getElementById('drawer-customer-title').innerText = "Tambah Pelanggan Baru";
+            document.getElementById('form-cust-id').value = '';
+            document.getElementById('form-cust-name').value = '';
+            document.getElementById('form-cust-phone').value = '';
+            openDrawer('drawer-customer');
+        }
+
+        function editCustomer(id) {
+            const c = database.customers.find(cust => cust.id === id);
+            if (!c) return;
+
+            document.getElementById('drawer-customer-title').innerText = "Ubah Data Pelanggan";
+            document.getElementById('form-cust-id').value = c.id;
+            document.getElementById('form-cust-name').value = c.nama;
+            document.getElementById('form-cust-phone').value = c.phone;
+            openDrawer('drawer-customer');
+        }
+
+        function saveCustomer(e) {
+            e.preventDefault();
+            const id = document.getElementById('form-cust-id').value;
+            const name = document.getElementById('form-cust-name').value;
+            const phone = document.getElementById('form-cust-phone').value;
+
+            if (id) {
+                // Edit
+                const idx = database.customers.findIndex(c => c.id === parseInt(id));
+                if (idx !== -1) {
+                    database.customers[idx].nama = name;
+                    database.customers[idx].phone = phone;
+                }
+                showNotification(`Data pelanggan "${name}" berhasil diubah!`, 'success');
+            } else {
+                // Add
+                const newCust = {
+                    id: database.customers.length + 1,
+                    nama: name,
+                    phone: phone
+                };
+                database.customers.push(newCust);
+                showNotification(`Customer "${name}" ditambahkan!`, 'success');
+            }
+
+            closeDrawer('drawer-customer');
+            renderMasterData();
+        }
+
+        // 5. COLOR DRAWERS
+        function openColorDrawer() {
+            document.getElementById('drawer-color-title').innerText = "Tambah Katalog Warna";
+            document.getElementById('form-col-id').value = '';
+            document.getElementById('form-col-name').value = '';
+            document.getElementById('form-col-ral').value = '';
+            document.getElementById('form-col-hex').value = '#2563eb';
+            openDrawer('drawer-color');
+        }
+
+        function editColor(id) {
+            const col = database.colors.find(c => c.id === id);
+            if (!col) return;
+
+            document.getElementById('drawer-color-title').innerText = "Ubah Jenis Warna Cat";
+            document.getElementById('form-col-id').value = col.id;
+            document.getElementById('form-col-name').value = col.nama;
+            document.getElementById('form-col-ral').value = col.ral;
+            document.getElementById('form-col-hex').value = col.hex;
+            openDrawer('drawer-color');
+        }
+
+        function saveColor(e) {
+            e.preventDefault();
+            const id = document.getElementById('form-col-id').value;
+            const name = document.getElementById('form-col-name').value;
+            const ral = document.getElementById('form-col-ral').value;
+            const hex = document.getElementById('form-col-hex').value;
+
+            if (id) {
+                const idx = database.colors.findIndex(c => c.id === parseInt(id));
+                if (idx !== -1) {
+                    database.colors[idx].nama = name;
+                    database.colors[idx].ral = ral;
+                    database.colors[idx].hex = hex;
+                }
+                showNotification(`Katalog warna "${name}" diperbarui!`, 'success');
+            } else {
+                const newCol = {
+                    id: database.colors.length + 1,
+                    nama: name,
+                    ral: ral,
+                    hex: hex
+                };
+                database.colors.push(newCol);
+                showNotification(`Warna "${name}" didaftarkan ke Master!`, 'success');
+            }
+
+            closeDrawer('drawer-color');
+            renderMasterData();
+        }
+
+        // BOOTSTRAP INITIALIZATION
+        window.onload = function() {
+            renderDashboard();
+        }
+    </script>
+</body>
+</html>
